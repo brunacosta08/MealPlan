@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stitch // Meal Plan Protocol</title>
+    <!-- Google Fonts: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #F6F3ED;          /* Bege suave de fundo */
+            --bg-block: #FFFFFF;         /* Branco puro para blocos de dados */
+            --bg-block-alt: #EFEAE2;     /* Bege intermédio para sub-blocos e inputs */
+            --border-color: #E3DDD3;     /* Bordas finas de delimitação */
+            --terracotta: #C65A3E;       /* Terracota para botões e estados ativos */
+            --terracotta-hover: #AF4C32; /* Terracota para estados de hover */
+            --terracotta-light: #F7EDE9; /* Terracota pastel para áreas bloqueadas */
+            --text-main: #1D1B19;        /* Texto principal escuro */
+            --text-muted: #7E766D;       /* Texto secundário/cinza desportivo */
+            --font-family: 'Montserrat', sans-serif;
+            --shadow-sm: 0 2px 8px rgba(29, 27, 25, 0.04);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        /* Layout Grid */
+        .app-container {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        /* Top Bar: Alvos Nutricionais */
+        .nutrition-header {
+            background-color: var(--bg-block);
+            border: 1px solid var(--border-color);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .brand-title span {
+            color: var(--terracotta);
+        }
+
+        .targets-container {
+            display: flex;
+            gap: 32px;
+        }
+
+        .target-card {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .target-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .target-values {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .target-progress-bar {
+            width: 140px;
+            height: 4px;
+            background-color: var(--bg-block-alt);
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .target-progress-fill {
+            height: 100%;
+            background-color: var(--terracotta);
+            width: 0%;
+            transition: var(--transition);
+        }
+
+        /* Estrutura Principal de Duas Colunas */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar: Fuelling Command */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .block-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-card {
+            background-color: var(--bg-block);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-base);
+            font-family: var(--font-family);
+            font-size: 0.85rem;
+            color: var(--text-main);
+            padding: 12px;
+            resize: none;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        textarea:focus {
+            border-color: var(--terracotta);
+            background-color: var(--bg-block);
+        }
+
+        /* Botões de Ação */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 20px;
+            font-family: var(--font-family);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+
+        .btn-terracotta {
+            background-color: var(--terracotta);
+            color: #FFFFFF;
+        }
+
+        .btn-terracotta:hover {
+            background-color: var(--terracotta-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px dashed var(--text-muted);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-block-alt);
+        }
+
+        .btn-outline.success {
+            background-color: #E6ECE8;
+            border-color: #A9C9B4;
+            color: #2F593E;
+        }
+
+        /* Calendário Central */
+        .protocol-container {
+            background-color: var(--bg-block);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .protocol-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .protocol-table th {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .protocol-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        .day-label {
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            padding-top: 8px;
+        }
+
+        /* Cartão de Refeição */
+        .meal-card {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .meal-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .meal-time {
+            font-size: 0.7rem;
+            font-weight: 600;
+            background-color: var(--bg-block-alt);
+            padding: 2px 6px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .meal-ingredients {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .meal-macros {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-main);
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+        }
+
+        .macro-pill {
+            background-color: var(--bg-block);
+            border: 1px solid var(--border-color);
+            padding: 2px 6px;
+        }
+
+        .btn-log {
+            align-self: flex-start;
+            background-color: var(--terracotta);
+            color: #FFFFFF;
+            border: none;
+            padding: 4px 10px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-log:hover {
+            background-color: var(--terracotta-hover);
+        }
+
+        .btn-log.logged {
+            background-color: var(--bg-block-alt);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Alerta de Célula Bloqueada */
+        .locked-meal {
+            background-color: var(--terracotta-light);
+            border: 1px dashed var(--terracotta);
+            color: var(--terracotta);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        /* Supply Run (Lista de Compras) */
+        .supply-run-container {
+            background-color: var(--bg-block);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .supply-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .supply-category {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+        }
+
+        .category-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            accent-color: var(--terracotta);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .checklist-item.checked span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Feedbacks de Estado */
+        .empty-state {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 24px;
+        }
+
+        /* Notificação Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--text-main);
+            color: var(--bg-base);
+            padding: 12px 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Top Bar: Alvos Nutricionais -->
+        <header class="nutrition-header">
+            <div class="brand-title">Stitch // <span>Fuels</span></div>
+            <div class="targets-container">
+                <div class="target-card">
+                    <span class="target-label">Calorias Diárias</span>
+                    <span class="target-values" id="kcalMetric">0 / 2400 kcal</span>
+                    <div class="target-progress-bar">
+                        <div class="target-progress-fill" id="kcalBar"></div>
+                    </div>
+                </div>
+                <div class="target-card">
+                    <span class="target-label">Proteína</span>
+                    <span class="target-values" id="proteinMetric">0 / 160 g</span>
+                    <div class="target-progress-bar">
+                        <div class="target-progress-fill" id="proteinBar"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Estrutura Principal -->
+        <div class="main-grid">
+            
+            <!-- Barra Lateral: Fuelling Command -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h2 class="block-title">Fuelling Command</h2>
+                    
+                    <div class="input-group">
+                        <label class="input-label" for="ingredients">Inventário do Frigorífico</label>
+                        <textarea id="ingredients" placeholder="Insira ingredientes que pretenda utilizar (ex: Frango, Salmão, Ovos, Espinafres...)"></textarea>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 24px;">
+                        <label class="input-label">Protocolo Externo</label>
+                        <button type="button" id="btnUpload" class="btn btn-outline" onclick="uploadPlanoNutricional()">
+                            Upload Nutricionista
+                        </button>
+                    </div>
+
+                    <button type="button" class="btn btn-terracotta" onclick="gerarPlanoCompleto()">
+                        Generate Weekly Plan
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Calendário Central (Protocolo Semanal) -->
+            <main class="protocol-container">
+                <h2 class="block-title">Weekly Protocol</h2>
+                <table class="protocol-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Dia</th>
+                            <th style="width: 42.5%;">Almoço</th>
+                            <th style="width: 42.5%;">Jantar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="protocolBody">
+                        <tr>
+                            <td colspan="3" class="empty-state">Inicie o plano no menu "Fuelling Command" para gerar as suas refeições.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </main>
+
+        </div>
+
+        <!-- Supply Run (Lista de Compras) -->
+        <section class="supply-run-container">
+            <h2 class="block-title">Supply Run <span>// Checklist</span></h2>
+            <div class="supply-grid" id="supplyGrid">
+                <div class="empty-state" style="grid-column: 1 / -1;">Não existem ingredientes em falta no carrinho de compras.</div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Feedback Toast -->
+    <div id="toast" class="toast">Ação concluída</div>
+
+    <script>
+        // --- BASE DE DADOS DE REFEIÇÕES ---
+        const refeicoesPadrao = [
+            { name: "Peito de Frango com Arroz Basmati", time: "25 min", ingredients: ["Frango", "Arroz Basmati", "Brócolos"], category: "Talho", p: 40, c: 45, f: 6, kcal: 394 },
+            { name: "Salmão Grelhado com Batata Doce", time: "20 min", ingredients: ["Salmão", "Batata Doce", "Espinafres"], category: "Peixaria", p: 38, c: 40, f: 14, kcal: 438 },
+            { name: "Bife de Peru com Massa Integral", time: "22 min", ingredients: ["Peru", "Massa Integral", "Cogumelos"], category: "Talho", p: 42, c: 48, f: 5, kcal: 405 },
+            { name: "Atum ao Natural com Grão e Ovo Cozido", time: "10 min", ingredients: ["Atum", "Grão-de-Bico", "Ovos"], category: "Peixaria", p: 35, c: 30, f: 10, kcal: 350 },
+            { name: "Tofu Salteado com Quinoa e Legumes", time: "25 min", ingredients: ["Tofu", "Quinoa", "Brócolos"], category: "Mercearia", p: 25, c: 42, f: 9, kcal: 349 },
+            { name: "Omelete de Claras com Queijo Feta", time: "15 min", ingredients: ["Ovos", "Queijo Feta", "Tomate"], category: "Mercearia", p: 28, c: 5, f: 12, kcal: 240 }
+        ];
+
+        const refeicoesPremium = [
+            { name: "Dourada Assada com Quinoa Real", time: "30 min", ingredients: ["Dourada", "Quinoa", "Espargos"], category: "Peixaria", p: 44, c: 38, f: 10, kcal: 418 },
+            { name: "Mignon de Peru com Puré de Couve-Flor", time: "25 min", ingredients: ["Peru", "Couve-Flor", "Salsa"], category: "Talho", p: 45, c: 15, f: 8, kcal: 312 },
+            { name: "Lombos de Pescada ao Vapor com Arroz Selvagem", time: "20 min", ingredients: ["Pescada", "Arroz Selvagem", "Cenoura"], category: "Peixaria", p: 38, c: 42, f: 4, kcal: 356 },
+            { name: "Tigela de Frango Desfiado com Abacate", time: "15 min", ingredients: ["Frango", "Abacate", "Quinoa"], category: "Talho", p: 41, c: 30, f: 14, kcal: 410 },
+            { name: "Stir-fry de Novilho com Pimento e Couve", time: "20 min", ingredients: ["Novilho", "Pimento", "Couve"], category: "Talho", p: 46, c: 12, f: 11, kcal: 331 }
+        ];
+
+        // Dicionário para categorizar ingredientes que não vêm da base de dados (inseridos à mão pelo utilizador)
+        const mapeamentoCategorias = {
+            "frango": "Talho", "peru": "Talho", "novilho": "Talho", "carne": "Talho",
+            "salmão": "Peixaria", "pescada": "Peixaria", "dourada": "Peixaria", "atum": "Peixaria",
+            "ovos": "Mercearia", "tofu": "Mercearia", "quinoa": "Mercearia", "arroz": "Mercearia", "massa": "Mercearia", "feta": "Mercearia",
+            "brócolos": "Frutaria", "espinafres": "Frutaria", "cogumelos": "Frutaria", "tomate": "Frutaria", "couve-flor": "Frutaria", "espargos": "Frutaria", "pimento": "Frutaria"
+        };
+
+        const diasSemana = [
+            { id: "segunda", nome: "Segunda-feira", evento: false },
+            { id: "terca", nome: "Terça-feira", evento: true },
+            { id: "quarta", nome: "Quarta-feira", evento: false },
+            { id: "quinta", nome: "Quinta-feira", evento: true },
+            { id: "sexta", nome: "Sexta-feira", evento: false },
+            { id: "sabado", nome: "Sábado", evento: false },
+            { id: "domingo", nome: "Domingo", evento: false }
+        ];
+
+        // --- ESTADO DA APLICAÇÃO ---
+        let nutricionistaPlanLoaded = false;
+        let macrosAtuais = { kcal: 0, proteina: 0 };
+        const alvosDiarios = { kcal: 2400, proteina: 160 };
+        let refeicoesGeradasAtuais = {};
+
+        // --- INTERAÇÕES ---
+
+        function uploadPlanoNutricional() {
+            nutricionistaPlanLoaded = true;
+            const btn = document.getElementById("btnUpload");
+            btn.classList.add("success");
+            btn.textContent = "Plano Ativo ✓";
+            showToast("Plano do nutricionista carregado com sucesso!");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.style.display = "block";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 3000);
+        }
+
+        // --- LÓGICA DE GERAÇÃO DO PLANO ---
+
+        function gerarPlanoCompleto() {
+            const ingredienteInput = document.getElementById("ingredients").value.toLowerCase().trim();
+            let ingredientesInventario = ingredienteInput ? ingredienteInput.split(",").map(i => i.trim()).filter(i => i.length > 0) : [];
+
+            // Determinar pool de receitas
+            let baseReceitas = nutricionistaPlanLoaded ? [...refeicoesPremium] : [...refeicoesPadrao];
+            
+            // Reordenar aleatoriamente
+            baseReceitas.sort(() => Math.random() - 0.5);
+
+            let jantaresDecididos = {};
+            let planoGerado = {};
+
+            // 1. Determinar Jantares
+            diasSemana.forEach((dia, index) => {
+                if (dia.evento) {
+                    jantaresDecididos[dia.id] = "LOCKED";
+                } else {
+                    let pratoEncontrado = null;
+
+                    // Se existirem ingredientes inseridos pelo utilizador no inventário
+                    if (ingredientesInventario.length > 0) {
+                        // Tentar achar prato que use um dos ingredientes
+                        for (let r of baseReceitas) {
+                            if (r.ingredients.some(ing => ingredientesInventario.some(inv => ing.toLowerCase().includes(inv)))) {
+                                pratoEncontrado = { ...r };
+                                break;
+                            }
+                        }
+                    }
+
+                    // Se não houver match ou se não houver inventário, escolher um aleatório da pool
+                    if (!pratoEncontrado) {
+                        pratoEncontrado = { ...baseReceitas[index % baseReceitas.length] };
+                    }
+
+                    // Se tivermos usado inventário, criamos uma leve variação se necessário
+                    jantaresDecididos[dia.id] = pratoEncontrado;
+                }
+            });
+
+            // 2. Determinar Almoços com base na regra: "Almoço repete sempre o jantar do dia anterior"
+            diasSemana.forEach((dia, index) => {
+                let almoçoInfo = null;
+
+                if (index === 0) {
+                    // Segunda-feira (Almoço do dia anterior seria Domingo)
+                    almoçoInfo = {
+                        name: "Carne Assada de Domingo (Sobras)",
+                        time: "5 min",
+                        ingredients: ["Carne Assada", "Arroz de Forno"],
+                        category: "Talho",
+                        p: 38, c: 40, f: 12, kcal: 420
+                    };
+                } else {
+                    const diaAnterior = diasSemana[index - 1];
+                    const jantarAnterior = jantaresDecididos[diaAnterior.id];
+
+                    if (jantarAnterior === "LOCKED") {
+                        // Terça e Quinta têm jantares bloqueados devido a eventos. 
+                        // Logo, quartas e sextas não têm sobras diretas. Apresentamos uma opção pré-treino rápida.
+                        almoçoInfo = {
+                            name: "Omelete Prática Pré-Treino (Sem Sobras)",
+                            time: "8 min",
+                            ingredients: ["Claras de Ovo", "Aveia", "Espinafres"],
+                            category: "Mercearia",
+                            p: 32, c: 25, f: 6, kcal: 282
+                        };
+                    } else {
+                        // Repete o jantar do dia anterior
+                        almoçoInfo = {
+                            ...jantarAnterior,
+                            name: `Sobras: ${jantarAnterior.name}`,
+                            time: "3 min (Reaquecer)"
+                        };
+                    }
+                }
+
+                planoGerado[dia.id] = {
+                    almoco: almoçoInfo,
+                    jantar: jantaresDecididos[dia.id]
+                };
+            });
+
+            refeicoesGeradasAtuais = planoGerado;
+            renderizarCalendario(planoGerado);
+            renderizarSupplyRun(planoGerado, ingredientesInventario);
+            showToast("Weekly Protocol gerado!");
+        }
+
+        // --- RENDERIZAÇÃO DA UI ---
+
+        function renderizarCalendario(plano) {
+            const tbody = document.getElementById("protocolBody");
+            tbody.innerHTML = "";
+
+            diasSemana.forEach(dia => {
+                const tr = document.createElement("tr");
+
+                // Coluna Dia
+                const tdDia = document.createElement("td");
+                tdDia.className = "day-label";
+                tdDia.textContent = dia.nome;
+                tr.appendChild(tdDia);
+
+                // Coluna Almoço
+                const tdAlmoco = document.createElement("td");
+                const refeicaoAlmoco = plano[dia.id].almoco;
+                tdAlmoco.appendChild(criarCartaoRefeicao(refeicaoAlmoco, `${dia.id}-almoco`));
+                tr.appendChild(tdAlmoco);
+
+                // Coluna Jantar
+                const tdJantar = document.createElement("td");
+                const refeicaoJantar = plano[dia.id].jantar;
+
+                if (refeicaoJantar === "LOCKED") {
+                    const divBloqueada = document.createElement("div");
+                    divBloqueada.className = "locked-meal";
+                    divBloqueada.textContent = "Evento Externo - Não Cozinhar";
+                    tdJantar.appendChild(divBloqueada);
+                } else {
+                    tdJantar.appendChild(criarCartaoRefeicao(refeicaoJantar, `${dia.id}-jantar`));
+                }
+                tr.appendChild(tdJantar);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function criarCartaoRefeicao(ref, idRefeicao) {
+            const card = document.createElement("div");
+            card.className = "meal-card";
+
+            card.innerHTML = `
+                <div class="meal-header">
+                    <div class="meal-title">${ref.name}</div>
+                    <span class="meal-time">${ref.time}</span>
+                </div>
+                <div class="meal-ingredients">${ref.ingredients.join(", ")}</div>
+                <div class="meal-macros">
+                    <span class="macro-pill">P: ${ref.p}g</span>
+                    <span class="macro-pill">C: ${ref.c}g</span>
+                    <span class="macro-pill">F: ${ref.f}g</span>
+                    <span class="macro-pill">${ref.kcal} kcal</span>
+                </div>
+                <button type="button" class="btn-log" onclick="logRefeicao(${ref.kcal}, ${ref.p}, this)">Log Meal</button>
+            `;
+
+            return card;
+        }
+
+        // --- SISTEMA DINÂMICO DE LOG MEAL ---
+
+        function logRefeicao(kcal, proteina, btnElement) {
+            if (btnElement.classList.contains("logged")) return;
+
+            // Bloquear botão de forma definitiva
+            btnElement.classList.add("logged");
+            btnElement.textContent = "Logged ✓";
+            btnElement.disabled = true;
+
+            // Atualizar as métricas de progresso diário
+            macrosAtuais.kcal += kcal;
+            macrosAtuais.proteina += proteina;
+
+            atualizarPainelNutricional();
+            showToast("Nutrientes registados no sistema!");
+        }
+
+        function atualizarPainelNutricional() {
+            // Percentagens limites ajustadas a 100% para a barra visual
+            const pctKcal = Math.min((macrosAtuais.kcal / alvosDiarios.kcal) * 100, 100);
+            const pctProtein = Math.min((macrosAtuais.proteina / alvosDiarios.proteina) * 100, 100);
+
+            document.getElementById("kcalMetric").textContent = `${macrosAtuais.kcal} / ${alvosDiarios.kcal} kcal`;
+            document.getElementById("kcalBar").style.width = `${pctKcal}%`;
+
+            document.getElementById("proteinMetric").textContent = `${macrosAtuais.proteina} / ${alvosDiarios.proteina} g`;
+            document.getElementById("proteinBar").style.width = `${pctProtein}%`;
+        }
+
+        // --- LÓGICA DO SUPPLY RUN (LISTA DE COMPRAS DINÂMICA) ---
+
+        function renderizarSupplyRun(plano, ingredientesFrigorifico) {
+            const grid = document.getElementById("supplyGrid");
+            grid.innerHTML = "";
+
+            // Recolher todos os ingredientes necessários das refeições que vamos cozinhar
+            let ingredientesNecessarios = {};
+
+            diasSemana.forEach(dia => {
+                const refeicoesDia = plano[dia.id];
+                
+                // Processar almoço (se for sobra de outra refeição planeada não adicionamos duplicado para não inflacionar compras)
+                if (refeicoesDia.almoco && !refeicoesDia.almoco.name.startsWith("Sobras:")) {
+                    refeicoesDia.almoco.ingredients.forEach(ing => {
+                        registarIngrediente(ing, ingredientesNecessarios);
+                    });
+                }
+                
+                // Processar jantar
+                if (refeicoesDia.jantar && refeicoesDia.jantar !== "LOCKED") {
+                    refeicoesDia.jantar.ingredients.forEach(ing => {
+                        registarIngrediente(ing, ingredientesNecessarios);
+                    });
+                }
+            });
+
+            // Filtrar ingredientes que o utilizador já possui no frigorífico
+            let ingredientesEmFalta = [];
+            for (let ingName in ingredientesNecessarios) {
+                const jaPossui = ingredientesFrigorifico.some(inv => ingName.toLowerCase().includes(inv.toLowerCase()) || inv.toLowerCase().includes(ingName.toLowerCase()));
+                if (!jaPossui) {
+                    ingredientesEmFalta.push(ingName);
+                }
+            }
+
+            if (ingredientesEmFalta.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Tem todos os ingredientes no seu frigorífico! Não precisa de compras adicionais.</div>`;
+                return;
+            }
+
+            // Agrupar por categorias
+            let categorias = {
+                "Talho": [],
+                "Peixaria": [],
+                "Mercearia": [],
+                "Frutaria": []
+            };
+
+            ingredientesEmFalta.forEach(ing => {
+                const cat = determinarCategoria(ing);
+                categorias[cat].push(ing);
+            });
+
+            // Criar elementos de checklist na UI
+            for (let catName in categorias) {
+                if (categorias[catName].length > 0) {
+                    const blockCat = document.createElement("div");
+                    blockCat.className = "supply-category";
+
+                    let listHtml = `<div class="category-title">${catName}</div>`;
+                    categorias[catName].forEach(ing => {
+                        listHtml += `
+                            <label class="checklist-item" onclick="toggleChecklist(this)">
+                                <input type="checkbox">
+                                <span>${ing}</span>
+                            </label>
+                        `;
+                    });
+
+                    blockCat.innerHTML = listHtml;
+                    grid.appendChild(blockCat);
+                }
+            }
+        }
+
+        function registarIngrediente(ing, dict) {
+            dict[ing] = true;
+        }
+
+        function determinarCategoria(ingrediente) {
+            const ingClean = ingrediente.toLowerCase().trim();
+            for (let chave in mapeamentoCategorias) {
+                if (ingClean.includes(chave)) {
+                    return mapeamentoCategorias[chave];
+                }
+            }
+            return "Frutaria"; // Default para legumes e frutas gerais
+        }
+
+        function toggleChecklist(labelElement) {
+            const checkbox = labelElement.querySelector('input[type="checkbox"]');
+            if (checkbox.checked) {
+                labelElement.classList.add("checked");
+            } else {
+                labelElement.classList.remove("checked");
+            }
+        }
+    </script>
+</body>
+</html>
